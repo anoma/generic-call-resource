@@ -4,7 +4,7 @@ You may generate different ELFs and ImageIDs on different machines and environme
 
 ## Reproducing the `GENERIC_CALL_ID` committed in `generic_call_library`
 
-The `GENERIC_CALL_ID` constant in [`generic_call_library/src/lib.rs`](../generic_call_library/src/lib.rs) is the `ImageID` of the guest ELF built from this repo at the commit it was last rotated at. To reproduce it, run:
+The `GENERIC_CALL_ID` constant in [`generic_call_library/src/lib.rs`](../generic_call_library/src/lib.rs) is the `ImageID` of the guest ELF built from this repo at the commit it was last rotated at. That is the `2.0.0` release (commit `379cabb`), built with `cargo-risczero` v3.1.0. To reproduce it, check out that commit and run:
 
 ```bash
 cargo risczero build --manifest-path generic_call_circuit/methods/guest/Cargo.toml
@@ -21,8 +21,13 @@ generic_call_circuit/methods/guest/target/riscv32im-risc0-zkvm-elf/docker/generi
 The same build is also embedded as the committed guest binary at `generic_call_library/elf/generic-call-guest.bin` in this repo.
 
 It was last rotated for the `anoma-rm-risc0` / `anoma-rm-risc0-gadgets` bump to
-`v2.0.0`, which re-links the guest against the new ARM libraries. The guest
-stays on `risc0-zkvm` 3.1.0.
+`v2.0.0`, which re-links the guest against the new ARM libraries, with the guest
+on `risc0-zkvm` 3.1.0.
+
+The `2.1.0` release moves to ARM `v2.1.0` and `risc0-zkvm` 3.2.0 without
+rotating it, because neither changes the logic guest's proof semantics. Running
+the build above at `2.1.0` or later therefore gives a different `ImageID` — see
+below.
 
 ## ImageID drift after future changes
 
@@ -55,8 +60,12 @@ If you need the two values to agree (e.g., before a release that does change cir
 3. Update `GENERIC_CALL_ID` in `generic_call_library/src/lib.rs` to the new `ImageID`.
 4. Coordinate the corresponding protocol-adapter redeployment and PA update.
 
-Note: The unstable feature of risc0-zkvm currently causes issues in circuits. This can be temporarily fixed by manually updating the tool. The problem will be fully resolved in the next release of RISC Zero.
+Note: The unstable feature of risc0-zkvm currently causes issues in circuits. This can be temporarily fixed by manually updating the tool. Install the `cargo-risczero` version that matches the `risc0-zkvm` the guest pins at the commit you build: v3.1.0 to reproduce the committed `GENERIC_CALL_ID`, v3.2.0 for the current guest.
 
 ```bash
+# reproduce the committed GENERIC_CALL_ID (2.0.0, risc0-zkvm 3.1.0)
 cargo install --force --git https://github.com/risc0/risc0 --tag v3.1.0 -Fexperimental cargo-risczero
+
+# build the current guest (2.1.0, risc0-zkvm 3.2.0)
+cargo install --force --git https://github.com/risc0/risc0 --tag v3.2.0 -Fexperimental cargo-risczero
 ```

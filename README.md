@@ -75,21 +75,25 @@ redeployment — see
 ## Versioning
 
 The workspace crates (`anoma-generic-call-witness`, `anoma-generic-call-library`)
-share the version in `[workspace.package]` (currently `2.0.0`). The circuit
+share the version in `[workspace.package]` (currently `2.1.0`). The circuit
 crate is versioned independently (currently `1.0.0`).
 
-`2.0.0` is the stable release of the `2.0.0` line. It tracks `anoma-rm-risc0` /
-`anoma-rm-risc0-gadgets` `v2.0.0` (`rc.5` tracked `v2.0.0-rc.9`). This crate's
-own API is unchanged, but ARM types (`Resource`, `Digest`, `NullifierKey`)
-appear in it, so a consumer has to move to the same ARM version. ARM `v2.0.0`
-leaves the logic-instance journal encoding unchanged, and its new
-`deletion_criterion` range check runs in the aggregation witness, not in logic
-guests, so the proof semantics of the generic call circuit stay the same. The
-upgrade still re-links the guest against the new ARM libraries, so the
-committed ELF and `GENERIC_CALL_ID` were rotated. The circuit and guest still
-pin `risc0-zkvm` 3.1.0, so reproducing the committed `ImageID` needs a
-matching `cargo-risczero` — see
-[`generic_call_circuit/README.md`](generic_call_circuit/README.md).
+`2.1.0` tracks `anoma-rm-risc0` / `anoma-rm-risc0-gadgets` `v2.1.0` (`2.0.0`
+tracked `v2.0.0`) and moves the circuit and guest to `risc0-zkvm` 3.2.0. This
+crate's own API is unchanged, but ARM types (`Resource`, `Digest`,
+`NullifierKey`) appear in it, so a consumer has to move to the same ARM version.
+ARM `v2.1.0` binds the transaction delta into the hash that the delta proof
+signs, so delta proofs made with ARM `v2.0.0` do not verify under `v2.1.0`. It
+also verifies receipts without reading `RISC0_DEV_MODE`. Neither change touches
+the logic-instance encoding or the logic guest, so the proof semantics of the
+generic call circuit stay the same.
+
+The committed ELF and `GENERIC_CALL_ID` were **not** rotated for `2.1.0`: they
+are still the `2.0.0` build (ARM `v2.0.0`, `risc0-zkvm` 3.1.0). Building the
+guest at `2.1.0` gives a different `ImageID`; this is the expected drift
+described in
+[`generic_call_circuit/README.md`](generic_call_circuit/README.md), which also
+explains how to reproduce the committed `ImageID`.
 
 ## Audits
 
